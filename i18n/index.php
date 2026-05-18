@@ -133,6 +133,6 @@ function statSort($a, $b)
 
 ?>
 <br />
-<div style="border-top: 1px solid black; text-align: right;">Last updated: <?php echo strftime('%H:%M %Z %Y-%m-%d', filemtime('translation_stats_' . $branch . '.txt')) ?></div>
+<div style="border-top: 1px solid black; text-align: right;">Last updated: <?php echo date('H:i T Y-m-d', filemtime('translation_stats_' . $branch . '.txt')) ?></div>
 </body>
 </html>
