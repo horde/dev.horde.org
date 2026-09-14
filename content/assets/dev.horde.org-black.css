@@ -1,11 +1,56 @@
 /**
- * dev.horde.org Unified Stylesheet - Dark Topbar Variant
+ * dev.horde.org Unified Stylesheet
  *
- * Material-inspired design with dark app bar and responsive multi-column layout
+ * Site chrome (header/nav/footer) is a separate copy of the
+ * www.horde.org.css chrome rules (see the --color-* custom properties
+ * and .site-header/.site-footer/.brand/.primary-nav/.btn/.social-row/
+ * .sponsor-card selectors below), so both sites share one visual
+ * identity. The dashboard body below the header (activity grid, event
+ * cards, component directory) keeps its own dense, dark-friendly
+ * design distinct from www's marketing-page layout - that content is
+ * data-heavy and benefits from a different treatment than a brochure
+ * page. Port chrome edits from www.horde.org.css by hand when it
+ * changes; the two are not built from a single shared file.
+ *
  * Pure CSS with custom properties - no preprocessors needed
  *
  * Copyright 2026 The Horde Project (http://www.horde.org/)
  */
+
+/* ============================================================================
+   Shared site-chrome custom properties - copied from www.horde.org.css
+   so .site-header/.site-footer/.brand/.primary-nav/.btn/.social-row/
+   .sponsor-card render identically on both sites.
+   ============================================================================ */
+:root {
+    --color-bg: #ffffff;
+    --color-bg-alt: #f6f5f3;
+    --color-text: #1b1b1b;
+    --color-text-muted: #55524d;
+    --color-primary: #8a1f2d;
+    --color-primary-dark: #6c1722;
+    --color-primary-bright: #d94a5e;
+    --color-accent: #2f6b4f;
+    --color-accent-dark: #204a37;
+    --color-border: #e4e1db;
+    --color-card-bg: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --color-bg: #171513;
+        --color-bg-alt: #201d1a;
+        --color-text: #f1efec;
+        --color-text-muted: #b9b3aa;
+        --color-primary: #e2707f;
+        --color-primary-dark: #ee8f9b;
+        --color-primary-bright: #ff9daa;
+        --color-accent: #4f9c78;
+        --color-accent-dark: #337355;
+        --color-border: #34302b;
+        --color-card-bg: #201d1a;
+    }
+}
 
 /* ============================================================================
    CSS Custom Properties - Single source of truth for theming
@@ -149,47 +194,220 @@ a:active {
 }
 
 /* ============================================================================
-   Material-Inspired Dark App Bar
+   Shared site header/footer chrome - copied from www.horde.org.css so
+   both sites present the same brand/nav/footer. Uses the --color-*
+   variables defined above, not the dashboard's --horde-red/--topbar-*
+   variables (kept below for the dashboard-specific widgets that still
+   use them).
    ============================================================================ */
-.topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    background: var(--topbar-bg);
-    box-shadow: var(--shadow-appbar);
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--color-primary);
+    color: #fff;
+    padding: var(--space-sm) var(--space-md);
+    z-index: 1001;
+    border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-link:focus { left: 0; }
+
+.site-header {
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
     position: sticky;
     top: 0;
     z-index: 1000;
 }
 
-.topbar li {
-    margin: 0;
+.site-header .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding-block: var(--space-sm);
 }
 
-.topbar a {
-    display: block;
-    padding: var(--space-md) var(--space-lg);
-    color: var(--topbar-text);
-    font-weight: 400;
-    font-size: var(--font-size-base);
-    transition: background-color var(--transition-fast);
-    white-space: nowrap;
-}
-
-.topbar a:hover {
-    background: var(--topbar-hover);
-    color: var(--topbar-text);
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--color-text);
     text-decoration: none;
 }
+.brand:hover { color: var(--color-text); text-decoration: none; }
+.brand .mark {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.4rem;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-bright));
+    display: inline-block;
+}
 
-/* Optional: Highlight first item or add accent */
-.topbar li:first-child a {
+.primary-nav { display: none; }
+.primary-nav ul {
+    list-style: none;
+    display: flex;
+    gap: var(--space-lg);
+    margin: 0;
+    padding: 0;
+    align-items: center;
+}
+.primary-nav a {
+    text-decoration: none;
+    color: var(--color-text);
     font-weight: 500;
 }
+.primary-nav a:hover { color: var(--color-primary); }
+.primary-nav a[aria-current="page"] {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-primary:hover { background: var(--color-primary-dark); color: #fff; text-decoration: none; }
+
+.nav-toggle { display: inline-flex; }
+.nav-toggle summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+.nav-toggle summary::-webkit-details-marker { display: none; }
+.nav-toggle[open] summary { border-color: var(--color-primary); }
+.nav-toggle .mobile-menu {
+    position: absolute;
+    right: var(--space-lg);
+    margin-top: 0.5rem;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+    box-shadow: var(--shadow-md);
+}
+.nav-toggle .mobile-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+.nav-toggle .mobile-menu a { text-decoration: none; color: var(--color-text); }
+.nav-toggle .mobile-menu a[aria-current="page"] { color: var(--color-primary); font-weight: 700; }
+
+@media (min-width: 60rem) {
+    .primary-nav { display: block; }
+    .nav-toggle { display: none; }
+}
+
+.header-cta { display: flex; align-items: center; gap: var(--space-sm); }
+
+.site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
+    padding-block: var(--space-lg);
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    margin-top: var(--space-xl);
+}
+.footer-grid {
+    display: grid;
+    gap: var(--space-lg);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+.footer-grid h4 {
+    color: var(--color-text);
+    margin: 0 0 0.6rem;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.footer-grid a { text-decoration: none; color: var(--color-text-muted); }
+.footer-grid a:hover { color: var(--color-primary); }
+
+.sponsor-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-sm);
+    background: var(--color-card-bg);
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+}
+.sponsor-card .sponsor-logo {
+    width: 100%;
+    max-width: 8rem;
+    height: 2.75rem;
+    border-radius: 0.3rem;
+    background: var(--color-bg-alt);
+    border: 1px dashed var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-align: center;
+}
+img.sponsor-logo {
+    object-fit: contain;
+    border-style: solid;
+    padding: 0.25rem;
+}
+.sponsor-card p { margin: 0; font-size: 0.85rem; }
+.sponsor-card .sponsor-link { font-weight: 600; }
+
+.social-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.social-row a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.social-row a:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+.footer-note {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.status-badge {
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+}
+.status-badge.status-checking { background: var(--color-bg-alt); color: var(--color-text-muted); }
+.status-badge.status-up { background: #1f7a3a; color: #fff; }
+.status-badge.status-down { background: #b3261e; color: #fff; }
 
 /* ============================================================================
    Main Container
@@ -720,20 +938,6 @@ tr:hover {
         padding: var(--space-sm);
     }
 
-    .topbar {
-        flex-direction: column;
-        position: relative;
-    }
-
-    .topbar li {
-        width: 100%;
-    }
-
-    .topbar a {
-        text-align: center;
-        padding: var(--space-md);
-    }
-
     .component-grid {
         grid-template-columns: 1fr;
     }
@@ -768,7 +972,7 @@ tr:hover {
         background: white;
     }
 
-    .topbar {
+    .site-header {
         display: none;
     }
 
